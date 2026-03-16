@@ -19,6 +19,7 @@ vpin.ready.then(async () => {
     windowName = await vpin.call("get_my_window_name");
     config = await vpin.call("get_theme_config");
 
+    applyMenuRotation();
     updateImages();
     vpin.registerInputHandler(handleInput);
 });
@@ -34,6 +35,54 @@ window.receiveEvent = receiveEvent; // Hook for Python/other window events
 // =============================
 // Utility Functions
 // =============================
+
+// Set CSS custom properties for rotation and handle overlays
+function applyMenuRotation() {
+    let rotation = parseInt(vpin.tableRotation || 0);
+    const root = document.getElementById('root');
+
+    if (root) {
+        root.classList.remove('portrait');
+        root.style.setProperty('--rotation', `${rotation}deg`);
+    }
+
+    // Menu Overlay - Fixed at -90 degrees
+    const overlay = document.getElementById('overlay-root');
+    if (overlay) {
+        overlay.style.position = 'absolute';
+        overlay.style.top = '50%';
+        overlay.style.left = '50%';
+        overlay.style.transformOrigin = 'center center';
+        const menuRotation = (rotation === 90) ? 0 : -90; // 0 for Portrait, -90 for Landscape
+        overlay.style.transform = `translate(-50%, -50%) rotate(${menuRotation}deg)`;
+        overlay.style.width = '100vh';
+        overlay.style.height = '100vw';
+    }
+
+    // Remote Launch Overlay - Matches screen rotation
+    const remoteOverlay = document.getElementById('remote-launch-overlay');
+    if (remoteOverlay) {
+        remoteOverlay.style.position = 'absolute';
+        remoteOverlay.style.top = '50%';
+        remoteOverlay.style.left = '50%';
+        remoteOverlay.style.transformOrigin = 'center center';
+        // In portrait mode, rotation is handled by layout, so 0deg. In landscape, use rotation.
+        const remoteRotation = (rotation === 90) ? 0 : rotation;
+        remoteOverlay.style.transform = `translate(-50%, -50%) rotate(${remoteRotation}deg)`;
+        
+        if (rotation === 90) {
+            remoteOverlay.style.width = '100vw';
+            remoteOverlay.style.height = '100vh';
+        } else if (Math.abs(rotation) === 90 || Math.abs(rotation) === 270) {
+            remoteOverlay.style.width = '100vh';
+            remoteOverlay.style.height = '100vw';
+        } else {
+            remoteOverlay.style.width = '100vw';
+            remoteOverlay.style.height = '100vh';
+        }
+    }
+    sizeRotateboxes(rotation);
+}
 
 // Circular table index
 function wrapIndex(index, length) {
@@ -409,11 +458,49 @@ function tablefeatTurnOff(id) {
 // =============================
 // Layout Helpers
 // =============================
-function sizeRotateboxes() {
+function sizeRotateboxes(arg) {
+    let globalRotation;
+    if (typeof arg === 'number') {
+        globalRotation = arg;
+    } else {
+        globalRotation = parseInt(vpin.tableRotation || 0);
+    }
+
     document.querySelectorAll(".rotatebox").forEach((box) => {
         const parent = box.parentElement;
         parent.style.setProperty("--cw", parent.clientWidth + "px");
         parent.style.setProperty("--ch", parent.clientHeight + "px");
+
+        // Reset styles to ensure clean state
+        box.style.transform = "";
+        box.style.transformOrigin = "";
+        box.style.top = "";
+        box.style.left = "";
+        box.style.width = "";
+        box.style.height = "";
+
+        // Apply global rotation to ALL boxes
+        let boxRotation = globalRotation;
+
+        if (Math.abs(boxRotation) === 90 || Math.abs(boxRotation) === 270) {
+            // 90 or 270 degrees: Dimensions MUST be swapped to fit the container
+            box.style.width = parent.clientHeight + "px";
+            box.style.height = parent.clientWidth + "px";
+            box.style.transformOrigin = "center center";
+            box.style.top = "50%";
+            box.style.left = "50%";
+            box.style.transform = `translate(-50%, -50%) rotate(${boxRotation}deg)`;
+        } else {
+            // 0 or 180 degrees: Dimensions should NOT be swapped.
+            // Override CSS swapped dimensions
+            box.style.width = parent.clientWidth + "px";
+            box.style.height = parent.clientHeight + "px";
+            
+            box.style.transformOrigin = "center center";
+            box.style.top = "50%";
+            box.style.left = "50%";
+            box.style.transform = `translate(-50%, -50%) rotate(${boxRotation}deg)`;
+        }
         box.classList.add("ready");
     });
 }

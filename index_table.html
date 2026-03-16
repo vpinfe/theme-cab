@@ -1,105 +1,182 @@
 <!DOCTYPE html>
-<html lang="en">
-
+<html>
 <head>
-  <meta charset="UTF-8" />
-  <title>Rotated Portrait Page</title>
-  <link rel="stylesheet" href="/web/common/vpinfe-style.css">
-  <link rel="stylesheet" href="style.css">
-  <script src="/web/common/vpinfe-core.js"></script>
-  <script src="theme.js"></script>
-  <style>
+<meta charset="UTF-8">
+<title>Cabinet Theme - Stable</title>
 
-  </style>
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+    background: black;
+    font-family: Arial, sans-serif;
+    color: white;
+}
+
+/* Centering container */
+#viewport {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Root container - hidden by default to prevent flash */
+#root {
+    background: #111;
+    transform-origin: center center;
+    visibility: hidden;
+}
+
+/* Layout */
+
+.playfield {
+    position: relative;
+    width: 100%;
+    height: 75%;
+    background: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.playfield img {
+    width: 90%;
+    height: 90%;
+    object-fit: cover;
+    border: 4px solid red;
+}
+
+.title {
+    position: absolute;
+    top: 30px;
+    left: 30px;
+    font-size: 48px;
+    background: rgba(0,0,0,0.6);
+    padding: 12px 20px;
+    border-radius: 8px;
+}
+
+.wheel {
+    height: 200px;
+    background: #333;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    position: relative;
+}
+
+.wheel img {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    border: 3px solid yellow;
+    margin-left: 20px;
+}
+
+.details {
+    height: 300px;
+    background: #222;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    position: relative;
+}
+
+.details img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border: 3px solid cyan;
+    margin-left: 20px;
+}
+</style>
 </head>
 
 <body>
-  <div id="root">
-    <div class="title">
-      <div class="rotatebox">
-        <div>
-          <div id="title">The Delta Force</div>
-          <div id="authors">jpsalas</div>
+
+<div id="viewport">
+    <div id="root">
+        <div class="playfield">
+            <img src="https://picsum.photos/1080/1500?random=1">
+            <div class="title">Attack From Mars</div>
         </div>
-      </div>
+        <div class="wheel">
+            TABLE WHEEL
+            <img src="https://picsum.photos/180/180?random=2">
+        </div>
+        <div class="details">
+            Bally • 1995 • 4 Players
+            <img src="https://picsum.photos/150/150?random=3">
+        </div>
     </div>
+</div>
 
-    <div class="row2">
-      <div class="row2-col1">
-        <div id="table">
-        </div>
-      </div>
-      <div class="row2-col2">
-        <div class="rotatebox">
-          <div id="carouselImages" class="carousel-images"></div>
-        </div>
-      </div>
-    </div>
+<script>
+const root = document.getElementById("root");
 
-    <div class="bottom">
+/*
+    TRUE if monitor is physically vertical
+    but OS is still landscape
+*/
+const FORCE_VERTICAL_ROTATION = false;
 
-      <div class="tablefeat">
-        <div class="rotatebox">
-          <div class="tablefeat-container">
-            <!-- Table Features -->
-            <div class="tablefeat-section">
-              <div class="tablefeat-section-title">Table Features</div>
-              <div class="tablefeat-grid">
-                <button class="tablefeat-light tablefeat-red" id="detectfleep">Fleep</button>
-                <button class="tablefeat-light tablefeat-red" id="detectnfozzy">Nfozzy</button>
-                <button class="tablefeat-light tablefeat-red" id="detectssf">SSF</button>
-                <button class="tablefeat-light tablefeat-red" id="detectfastflips">FastFlips</button>
-                <button class="tablefeat-light tablefeat-red" id="detectlut">LUT</button>
-                <button class="tablefeat-light tablefeat-red" id="detectscorebit">Scorebit</button>
-              </div>
-            </div>
+/* 
+   Use -90 or 90 depending on which way
+   your cabinet monitor is mounted.
+*/
+const ROTATION_DEGREE = 0; //-90;
 
-            <!-- Table Addon's -->
-            <div class="tablefeat-section">
-              <div class="tablefeat-section-title">Table Addon's</div>
-              <div class="tablefeat-grid">
-                <button class="tablefeat-light tablefeat-red" id="altsound">AltSound</button>
-                <button class="tablefeat-light tablefeat-red" id="altcolor">AltColor</button>
-                <button class="tablefeat-light tablefeat-red" id="pupack">PupPack</button>
-                <div></div>
-              </div>
-            </div>
-          </div>
+function applyScaling() {
 
-        </div>
-      </div>
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
 
-      <div class="manuf">
-        <div class="rotatebox">
-          <div class="grid-stack">
-            <div class="year" id="year"></div>
-            <div class="brand">
-              <img id="manufacturer-img" alt="Brand Logo">
-            </div>
-            <div class="table-type" id="table-type">Electro Mechanical</div>
-            <div class="theme" id="theme">Action, Movie, Board Games, Boats, Electronic Music, Action, Movie, Board
-              Games, Boats,
-              Electronic Music</div>
-          </div>
-        </div>
-      </div>
+    let designWidth = 1080;
+    let designHeight = 1920;
+    let rotate = false;
 
-      <div class="cab">
-        <div class="rotatebox">
-          <div id="cab"></div>
-        </div>
-      </div>
+    if (FORCE_VERTICAL_ROTATION) {
+        rotate = true;
+    } else {
+        if (vw > vh) {
+            designWidth = 1920;
+            designHeight = 1080;
+        }
+    }
 
-    </div>
-    <div id="overlay-root"></div>
-    <div id="remote-launch-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center; flex-direction: column;">
-      <div style="color: white; font-size: 3em; font-family: Arial, sans-serif; text-align: center;">
-        <div style="margin-bottom: 20px;">🎮 Remote Launching...</div>
-        <div id="remote-launch-table-name" style="font-size: 1.5em; color: #4CAF50;"></div>
-      </div>
-    </div>
-  </div>
+    root.style.width = designWidth + "px";
+    root.style.height = designHeight + "px";
+
+    let scale;
+
+    if (rotate) {
+        scale = Math.min(vw / designHeight, vh / designWidth);
+        root.style.transform = `rotate(${ROTATION_DEGREE}deg) scale(${scale})`;
+    } else {
+        scale = Math.min(vw / designWidth, vh / designHeight);
+        root.style.transform = `scale(${scale})`;
+    }
+
+    // Reveal AFTER transform is fully applied
+    requestAnimationFrame(() => {
+        root.style.visibility = "visible";
+    });
+}
+
+/* Run immediately (not waiting for full load) */
+applyScaling();
+
+window.addEventListener("resize", applyScaling);
+</script>
 
 </body>
-
 </html>
