@@ -19,6 +19,7 @@ options.json          the options a person can change, with their defaults
 index_playfield.html  the playfield page
 style.css             the look
 theme.js              the behavior
+locales/en.json       the theme's own words; add <language>.json to translate them
 fonts/                Rocket Command Expanded and Rocket Command Gradient, for the name
 assets/full-bg.jpg    the red swirl behind the page
 assets/manufacturer/  logos for the manufacturers core has none installed for

@@ -1,0 +1,11 @@
+{
+  "add_ons": "Add-ons",
+  "no_preview": "No preview",
+  "type.em": "Electro Mechanical",
+  "type.ss": "Solid State",
+  "type.pm": "Pure Mechanical",
+  "tables": {
+    "one": "{count} Table",
+    "other": "{count} Tables"
+  }
+}

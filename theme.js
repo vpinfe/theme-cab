@@ -122,7 +122,9 @@ function drawCollection(row) {
   setName(row.label);
   authorsEl.textContent = "";
   const count = row.table_count;
-  yearEl.textContent = Number.isFinite(count) ? `${count} ${count === 1 ? "Table" : "Tables"}` : "";
+  yearEl.textContent = Number.isFinite(count)
+    ? vpin.t("theme.tables", { one: "{count} Table", other: "{count} Tables" }, { count })
+    : "";
 
   const art = row.image_url || (row.game_wheel_urls || [])[0] || "";
   artFader.show(art ? image(art) : fallbackNode(), art ? "load" : "now");
@@ -136,7 +138,7 @@ function setName(text) {
 }
 
 function typeName(type) {
-  return TYPES[type] || type || "";
+  return TYPES[type] ? vpin.t(`theme.type.${type.toLowerCase()}`, TYPES[type]) : type || "";
 }
 
 function image(url) {
@@ -254,7 +256,7 @@ const cabFader = makeFader(cabEl);
 function fallbackNode() {
   const node = document.createElement("div");
   node.className = "art-fallback";
-  node.textContent = "No preview";
+  node.textContent = vpin.t("theme.no_preview", "No preview");
   return node;
 }
 
