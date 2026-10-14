@@ -1,374 +1,379 @@
-  html,
-  body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #000000;
-    font-family: sans-serif;
-  }
+/* Cab - the playfield screen of a three screen cabinet. A red swirl behind the table's
+   name, a strip of wheels, the playfield picture, and a panel of what the table is.
 
-  #root {
-    --rotation: 270deg; /* hard coded for now... needs to be reworked for supporting 90 degrees */
-    color: white;
-    display: flex;
+   Most lengths are a fraction of the stage, so the page keeps its shape on any screen:
+   cqmin is the shorter side, cqw and cqh the width and height. */
+
+@font-face {
+  font-family: "Rocket Command Expanded";
+  src: url("fonts/RocketCommandExpanded-DYA5m.otf") format("opentype");
+}
+
+@font-face {
+  font-family: "Rocket Command Gradient";
+  src: url("fonts/RocketCommandGradient-q2Jnl.otf") format("opentype");
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: #fff;
+  font-family: system-ui, sans-serif;
+  overflow: hidden;
+}
+
+/* The stage is styled by class, not by id: an id would outrank the rules in
+   vpinfe-style.css that give .vpinfe-upright its position and size, and the page would
+   stop turning on a sideways cabinet screen. */
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+  background: #1a0000 url("assets/full-bg.jpg") center / cover no-repeat;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* --- The layout ------------------------------------------------------------------- */
+/* A tall screen: the name on top, the wheel down the left of the playfield, the panel
+   along the bottom. */
+.screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 22cqmin minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "head head"
+    "wheels art"
+    "info info";
+  gap: 1.5cqmin;
+  padding: 2cqmin;
+  box-sizing: border-box;
+}
+
+.head { grid-area: head; }
+.wheels { grid-area: wheels; }
+.art { grid-area: art; }
+.info { grid-area: info; }
+
+/* A wide screen: the panel moves to the right edge and the wheel runs along the bottom. */
+@container (min-aspect-ratio: 1/1) {
+  .screen {
+    grid-template-columns: minmax(0, 1fr) 30cqmin;
+    grid-template-rows: auto minmax(0, 1fr) 20cqmin;
+    grid-template-areas:
+      "head info"
+      "art info"
+      "wheels info";
+  }
+}
+
+/* --- The name --------------------------------------------------------------------- */
+.head {
+  text-align: center;
+}
+
+#name {
+  margin: 0;
+  font: 400 5cqmin/1 "Rocket Command Expanded", sans-serif;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+/* A long name is set smaller so two lines still hold it. */
+#name[data-long="true"] {
+  font-size: 3.6cqmin;
+}
+
+#authors {
+  margin: 1cqmin 0 0;
+  font: 400 2.6cqmin/1.1 "Rocket Command Gradient", sans-serif;
+}
+
+/* --- The wheel -------------------------------------------------------------------- */
+.wheels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqmin;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .wheels {
     flex-direction: row;
-    justify-content: flex-start;
-    align-items: flex-start;
-    height: 100%;
-    padding: 0;
-    gap: 0;
-    margin: 0;
-    background: url("assets/full-bg.jpg") center/100% 100% no-repeat;
-    transition: opacity 2.5s ease-in-out;
-    opacity: 1;
-
   }
+}
 
-  .title {
-    margin: 0;
-    padding: 0;
-    gap: 0;
-    position: relative;
-    width: 10%;
-    height: 100%;
-    display: flex;
+.wheels li {
+  display: grid;
+  place-items: center;
+  width: 12cqmin;
+  height: 12cqmin;
+  opacity: 0.7;
+  flex: none;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .wheels li {
+    width: 9cqmin;
+    height: 9cqmin;
   }
+}
 
-  .row2 {
-    height: 100%;
-    width: 70%;
-    display: flex;
+.wheels li.selected {
+  width: 18cqmin;
+  height: 18cqmin;
+  opacity: 1;
+  z-index: 1;
+  animation: jiggle 0.4s;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .wheels li.selected {
+    width: 14cqmin;
+    height: 14cqmin;
+  }
+}
+
+.wheels img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* A table or collection with no picture is named instead. */
+.wheels .wheel-label {
+  font-size: 1.8cqmin;
+  text-align: center;
+  overflow-wrap: anywhere;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.wheels li.selected .wheel-label {
+  font-size: 2.4cqmin;
+}
+
+@keyframes jiggle {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-0.8cqmin); }
+  40% { transform: translateX(0.8cqmin); }
+  60% { transform: translateX(-0.8cqmin); }
+  80% { transform: translateX(0.8cqmin); }
+  100% { transform: translateX(0); }
+}
+
+/* --- The playfield ---------------------------------------------------------------- */
+.art {
+  position: relative;
+  container-type: size;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* A new picture waits at the back, invisible, until it has loaded, then fades in over the
+   one already there. */
+.layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 0.4s ease-in-out;
+}
+
+.layer.entering,
+.layer.exiting {
+  opacity: 0;
+}
+
+.layer > img,
+.layer > video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100cqw;
+  height: 100cqh;
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(var(--vpinfe-playfield-media-rotation, 0deg));
+}
+
+/* Core measures the picture against the screen and turns it a quarter when its shape is
+   the wrong way round. A turned picture has its width and height swapped so it still
+   fills the frame. */
+.layer > [data-vpinfe-turned="true"] {
+  width: 100cqh;
+  height: 100cqw;
+}
+
+.art-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 3cqmin;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* --- The panel -------------------------------------------------------------------- */
+.info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqmin;
+  min-height: 0;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .info {
     flex-direction: column;
-    justify-content: flex-start;
-    /* outline: 10px solid white; */
+    align-items: stretch;
+    justify-content: space-evenly;
   }
+}
 
-  .row2-col1 {
-    display: flex;
-    flex: 0 0 75%;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    /* outline: 10px solid white; */
-    padding: 0;
-  }
+.tags {
+  display: flex;
+  gap: 2.5cqmin;
+}
 
-  .row2-col2 {
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    flex: 0 0 25%;
-    align-items: center;
-    justify-content: center;
-    /* outline: 10px solid white; */
-  }
-
-  .bottom {
-    height: 100%;
-    flex: 0 0 20%;
-    display: flex;
+@container (min-aspect-ratio: 1/1) {
+  .tags {
     flex-direction: column;
-    justify-content: flex-start;
-    position: relative;
-    /* outline: 10px solid white; */
-  }
-
-  .cab {
-    position: relative;
-    /* IMPORTANT: make the parent a positioned ancestor */
-    flex: 0 0 30%;
-    display: flex;
     align-items: center;
-    justify-content: center;
-    /* outline: 10px solid white; */
-    overflow: hidden;
+    gap: 1.5cqmin;
   }
+}
 
-  /* Make any image appended into the #cab fill the rotated area */
-  #cab img {
-    width: 30vh;
-    height: 20vw;
-    object-fit: fill;
-    display: block;
-    opacity: 0;
-    transition: opacity 0.5s ease-in-out;
+.tag-section h2 {
+  margin: 0 0 1cqmin;
+  font: 400 2cqmin/1 system-ui, sans-serif;
+  text-align: center;
+}
+
+.tag-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 10.5cqmin);
+  grid-auto-rows: 3.6cqmin;
+  gap: 1cqmin;
+}
+
+/* A tag the table lacks is a dark red lamp; one it has is lit green. */
+.tag-grid li {
+  display: grid;
+  place-items: center;
+  border-radius: 1.2cqmin;
+  font-size: 1.5cqmin;
+  font-weight: bold;
+  background: radial-gradient(circle at center, #aa2222 0%, #550000 100%);
+  box-shadow: inset 0 0 0.6cqmin #000, 0 0 0.3cqmin #550000;
+  color: #eee;
+}
+
+.tag-grid li.on {
+  background: radial-gradient(circle at center, #6eff6e 0%, #1a661a 100%);
+  box-shadow: 0 0 1cqmin #6eff6e, 0 0 2cqmin #3cff3c inset;
+  color: #000;
+  text-shadow: 0 0.1cqmin 0.2cqmin rgba(0, 0, 0, 0.6);
+}
+
+.facts {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.facts p {
+  margin: 0;
+}
+
+#year {
+  font-size: 6cqmin;
+  line-height: 1;
+}
+
+.maker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 10cqmin;
+  margin: 1.5cqmin 0;
+}
+
+.maker img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.maker span {
+  font-size: 3cqmin;
+}
+
+#type {
+  font-size: 3cqmin;
+}
+
+#themes {
+  margin-top: 1.5cqmin;
+  font-size: 2cqmin;
+  text-wrap: balance;
+}
+
+.cab-shot {
+  position: relative;
+  flex: 0 0 28%;
+  align-self: stretch;
+}
+
+.cab-shot .layer > img {
+  width: 100%;
+  height: 100%;
+}
+
+@container (min-aspect-ratio: 1/1) {
+  .cab-shot {
+    flex: 0 0 24cqmin;
   }
+}
 
-  .manuf {
-    position: relative;
-    flex: 0 0 30%;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    /* outline: 10px solid white; */
-  }
+/* --- A collection ----------------------------------------------------------------- */
+/* In the collection picker the page names a collection, so what only a table has goes. */
+[data-view="collections"] #authors,
+[data-view="collections"] .tags,
+[data-view="collections"] #maker,
+[data-view="collections"] #type,
+[data-view="collections"] #themes,
+[data-view="collections"] .cab-shot {
+  display: none;
+}
 
-  .tablefeat {
-    position: relative;
-    flex: 0 0 40%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    /* outline: 10px solid white; */
-  }
+/* --- No tables -------------------------------------------------------------------- */
+#empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 4cqmin;
+  color: rgba(255, 255, 255, 0.7);
+}
 
-
-  .grid-stack {
-    display: grid;
-    grid-template-rows: auto auto auto;
-    justify-items: center;
-    align-items: start;
-    width: 100%;
-    gap: 0;
-    /* outline: 10px solid white; */
-  }
-
-  .tablefeat-container {
-    display: grid;
-    grid-template-columns: auto auto;
-    gap: 2vh;
-    align-items: start;
-  }
-
-  .tablefeat-section {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 1vh;
-  }
-
-  .tablefeat-section-title {
-    text-align: center;
-    font-size: 2vh;
-    margin-bottom: 1vh;
-  }
-
-  .tablefeat-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 7vh);
-    grid-auto-rows: 2vh;
-    gap: 1vh;
-  }
-
-  .tablefeat-light {
-    border: none;
-    border-radius: 12px;
-    font-size: 1vh;
-    font-weight: bold;
-    cursor: pointer;
-    color: #111;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
-    transition: all 0.2s ease;
-  }
-
-  /* Light ON (green) */
-  .tablefeat-green {
-    background: radial-gradient(circle at center, #6eff6e 0%, #1a661a 100%);
-    box-shadow: 0 0 10px #6eff6e, 0 0 20px #3cff3c inset;
-    color: black;
-  }
-
-  /* Light OFF (red) */
-  .tablefeat-red {
-    background: radial-gradient(circle at center, #aa2222 0%, #550000 100%);
-    box-shadow: inset 0 0 6px #000, 0 0 3px #550000;
-    color: #eee;
-  }
-
-  .tablefeat-light:hover {
-    transform: scale(1.05);
-  }
-
-  /* Generic rotated filler: width = parent height, height = parent width */
-  .rotatebox {
-    visibility: hidden;
-    position: absolute;
-    top: 0;
-    left: 0;
-    /* swap the dimensions using CSS variables set by JS */
-    width: var(--ch, 100%);
-    /* parent height */
-    height: var(--cw, 100%);
-    /* parent width  */
-    transform-origin: top left;
-    transform: rotate(var(--rotation)) translateX(-100%);
-    /* outline: 10px solid white; */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    text-align: center;
-  }
-
-  .rotatebox.ready {
-    visibility: visible;
-  }
-
-  #table {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-
-  #table img {
-    width: 99%;
-    height: 100%;
-    object-fit: fill;
-    display: block;
-    opacity: 0;
-    transition: opacity 0.5s ease-in-out;
-  }
-
-  #title {
-    font-family: 'title';
-    line-height: .7;
-    margin: 0;
-    padding: 0;
-    font-size: 6vh;
-    margin-bottom: 1vw;
-  }
-
-  #authors {
-    font-family: 'author';
-    font-size: 3vh;
-    font-weight: normal;
-  }
-
-  @font-face {
-    font-family: 'title';
-    /* Name you'll use in CSS */
-    src: url('assets/RocketCommandExpanded-DYA5m.otf') format('opentype');
-    font-weight: normal;
-    font-style: normal;
-  }
-
-  @font-face {
-    font-family: 'author';
-    /* Name you'll use in CSS */
-    src: url('assets/RocketCommandGradient-q2Jnl.otf') format('opentype');
-    font-weight: normal;
-    font-style: normal;
-  }
-
-
-  .carousel-images {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    gap: 2vw;
-    overflow: hidden;
-    width: 100%;
-    /* outline: 10px solid white; */
-  }
-
-  .carousel-images img {
-    width: 7vw;
-    height: auto;
-    opacity: .7;
-    /* border-radius: 10px; */
-  }
-
-  @keyframes jiggle {
-    0% {
-      transform: scale(1.2) translateX(0);
-    }
-
-    20% {
-      transform: scale(1.2) translateX(-8px);
-    }
-
-    40% {
-      transform: scale(1.2) translateX(8px);
-    }
-
-    60% {
-      transform: scale(1.2) translateX(-8px);
-    }
-
-    80% {
-      transform: scale(1.2) translateX(8px);
-    }
-
-    100% {
-      transform: scale(1.2) translateX(0);
-    }
-  }
-
-  .carousel-images img.selected {
-    width: 11vw;
-    opacity: 1;
-    transform: scale(1.2);
-    z-index: 1;
-    animation: jiggle 0.4s;
-  }
-
-  .brand img {
-    width: 13vh;
-    margin: 0;
-    padding: 0;
-  }
-
-  .year {
-    font-size: 6vh;
-    line-height: .4;
-    margin: 0;
-    padding-top: 1vh;
-    padding-bottom: 2vh;
-  }
-
-  .table-type {
-    padding-top: 1vh;
-    font-size: 3vh;
-    line-height: .4;
-    padding-bottom: 7vh;
-  }
-
-  .theme {
-    font-size: 2vh;
-  }
-
-  #menu-frame {
-    width: 50vw;
-    height: 50vh;
-    border: none;
-    border-radius: 1rem;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
-    background: transparent;
-    transform: rotate(var(--rotation));
-    transform-origin: center center;
-  }
-
-  #overlay-root {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  #menu-frame {
-    width: 50vw;
-    height: 50vh;
-    border: none;
-    border-radius: 1rem;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
-    background: transparent;
-  }
-
-  #collection-menu-frame {
-    width: 50vw;
-    height: 50vh;
-    border: none;
-    border-radius: 1rem;
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.7);
-    background: transparent;
-    transform: rotate(var(--rotation));
-    transform-origin: center center;
-  }
+/* The loading indicator is core's. This gives it a white ring and nothing else. */
+.vpinfe-launch-spinner {
+  border-top-color: #fff;
+}

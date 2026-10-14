@@ -1,0 +1,13 @@
+{
+  "title": "Cab Options",
+  "description": "What the playfield screen shows.",
+  "options": [
+    {
+      "key": "playfieldVideo",
+      "name": "Playfield Video",
+      "description": "Play the table's playfield video when it has one. Off shows the picture only.",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}
