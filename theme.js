@@ -1,8 +1,8 @@
 // Cab - the playfield screen of a three screen cabinet: the table's name, a strip of wheels,
 // the playfield picture, and a panel of what the table is.
 //
-// This file does four things, in this order: read the options, draw the selection, draw
-// the wheel, and hand every message to core. Input, audio, preloading, layout, the
+// This file does three things, in this order: draw the selection, draw the wheel, and hand
+// every message to core. Input, audio, preloading, layout, the
 // loading indicator, attract mode, turning the page for a sideways screen and the backglass
 // and score view pages are core's.
 
@@ -26,16 +26,7 @@ async function start() {
   document.body.dataset.ready = "true";
 }
 
-// --- 1. Options ---------------------------------------------------------------------
-// options.json declares them and carries their defaults; core merges in what the person
-// chose.
-
-function option(key, fallback) {
-  const value = vpin.themeConfig ? vpin.themeConfig[key] : undefined;
-  return value === undefined ? fallback : value;
-}
-
-// --- 2. The selection ---------------------------------------------------------------
+// --- 1. The selection ---------------------------------------------------------------
 // Everything about the selected table is on its entry. A collection in the picker is a
 // row with a name, a count and pictures.
 
@@ -260,12 +251,13 @@ function fallbackNode() {
   return node;
 }
 
-// The playfield picture, or its video when the person asked for it and the table has one.
+// The playfield video or picture, as the person's Playfield Media Priority says; core falls
+// back to the other when a table has only one, and to its own FSS picture for the playfield.
 function drawArt(entry, index) {
-  const wantVideo = option("playfieldVideo", false) && entry.media.includes("playfield_video");
-  const still = ["playfield", "playfield_fss"].find((kind) => entry.media.includes(kind));
+  const art = vpin.getMedia(index, "playfield");
+  const wantVideo = art.kind === "video";
 
-  if (!wantVideo && !still) {
+  if (art.kind === "missing") {
     artFader.show(fallbackNode(), "now");
     return;
   }
@@ -273,15 +265,9 @@ function drawArt(entry, index) {
   let node;
   if (wantVideo) {
     node = document.createElement("video");
-    // getMediaURL could answer with the still; getVideoURL is always the video.
-    Object.assign(node, {
-      src: vpin.getVideoURL(index, "playfield"),
-      autoplay: true, loop: true, muted: true, playsInline: true,
-    });
+    Object.assign(node, { src: art.url, autoplay: true, loop: true, muted: true, playsInline: true });
   } else {
-    // getImageURL has no FSS fallback: a table with only an FSS picture would get the
-    // placeholder.
-    node = image(vpin.getImageURL(index, still));
+    node = image(art.url);
   }
 
   // Core measures the art against the screen and sets how far to turn it; style.css fits
@@ -298,7 +284,7 @@ function drawCab(entry, index) {
   cabFader.show(image(vpin.getImageURL(index, "cab")), "load");
 }
 
-// --- 3. The wheel -------------------------------------------------------------------
+// --- 2. The wheel -------------------------------------------------------------------
 // Seven pictures with the selection in the middle one. A list shorter than that shows
 // fewer and keeps the selection in the middle.
 
@@ -336,7 +322,7 @@ function wheelOf(list, index) {
   return label;
 }
 
-// --- 4. Messages --------------------------------------------------------------------
+// --- 3. Messages --------------------------------------------------------------------
 // Core needs to see every message first: it keeps the selection, the audio and the
 // loading indicator in step with them. After that the theme draws.
 
