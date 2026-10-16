@@ -3,8 +3,7 @@
   "version": "2.0.0",
   "author": "superhac",
   "description": "A plain cabinet theme: the table's name, a wheel strip, the playfield picture and what the table is, on a red swirl.",
-  "preview_image": "preview.png",
-  "type": "cab",
+  "layouts": {"cab": "preview.png"},
   "change_log": "Rebuilt for VPinFE 3.0.\n\nCore now handles input, audio, preloading, layout, the loading indicator, attract mode and the backglass and score view pages, so the theme is one playfield page that fits any screen shape.\n\nThe playfield art is the video or picture that Playfield Media Priority in VPinFE's settings asks for. A table that has only one of them shows that one. Cab has no setting of its own now.",
   "min_vpinfe": "3.0",
   "windows": ["playfield"]
