@@ -362,6 +362,15 @@ body {
   display: none;
 }
 
+/* A collection's wheel keeps its own shape and sits at a size that suits a wheel, instead
+   of filling the whole playfield area. */
+[data-view="collections"] .art .layer > img {
+  width: auto;
+  height: auto;
+  max-width: 50cqw;
+  max-height: 60cqh;
+}
+
 /* --- No tables -------------------------------------------------------------------- */
 #empty {
   position: absolute;
