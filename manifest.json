@@ -1,6 +1,6 @@
 {
   "name": "Cab",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": "superhac",
   "description": "A plain cabinet theme: the table's name, a wheel strip, the playfield picture and what the table is, on a red swirl.",
   "layouts": {"cab": "preview.png"},
